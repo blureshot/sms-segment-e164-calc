@@ -64,6 +64,16 @@ S.parsePhone('+1 416 555 0199'); // { valid: true, e164: '+14165550199', region:
 S.lintOtp('Code: {code}', { androidHash: true });
 ```
 
+## Docker
+
+Public image (`node:20-alpine`, runs as a non-root user):
+
+```
+docker run --rm ghcr.io/blureshot/sms-segment-e164-calc segments "Your code is 123456"
+docker run --rm ghcr.io/blureshot/sms-segment-e164-calc e164 "+34 612 345 678" "+44 20 7946 0018"
+echo "Acme: your code is {code}" | docker run --rm -i ghcr.io/blureshot/sms-segment-e164-calc otp
+```
+
 ## Notes
 
 - Some carriers use national language shift tables (Turkish, Spanish, Portuguese, Indian languages) or transliterate UCS-2 to GSM-7. This tool counts the standard default alphabet, which is what most gateways bill by.
