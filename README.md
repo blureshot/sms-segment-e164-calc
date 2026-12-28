@@ -1,5 +1,9 @@
 # SMS segment calculator, E.164 checker and OTP template lint
 
+[![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/github/blureshot/sms-segment-e164-calc)
+
+Homebrew (macOS, Linux): `brew install blureshot/tap/sms-segment-e164-calc`
+
 **Open it:** https://blureshot.github.io/sms-segment-e164-calc/
 
 Three small offline tools for anyone who sends SMS from code: sign-up codes, alerts, reminders.
