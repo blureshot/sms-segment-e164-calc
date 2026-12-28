@@ -1,0 +1,20 @@
+name: test
+on:
+  push:
+  pull_request:
+jobs:
+  node:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [18, 20, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: node --test test/*.test.js
+      - run: |
+          node bin/sms-calc.js segments "Hello from CI"
+          node bin/sms-calc.js e164 "+34 612 345 678" "+44 20 7946 0018"
+          node bin/sms-calc.js otp "Acme: your code is {code}. Do not share it."

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>SMS Segment Calculator (GSM-7 vs UCS-2), E.164 Checker and OTP Template Lint</title>
+<meta name="description" content="Count SMS segments exactly: GSM-7 160/153 and UCS-2 70/67, extended characters, emoji. Check phone numbers in E.164 format and detect the country code. Lint OTP SMS templates. Runs offline in the browser.">
+<link rel="canonical" href="https://blureshot.github.io/sms-segment-e164-calc/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231d4ed8'/%3E%3Cpath d='M3 4h10v6H7l-3 2v-2H3z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <h1>SMS segment calculator, E.164 checker and OTP template lint</h1>
+  <p class="lead">Paste a message to see how many SMS parts it takes, which characters push it from GSM-7 to UCS-2, and where it splits. Check a list of phone numbers against E.164 and see the country of each one. Lint a one-time-password template before it goes to production. Nothing is sent anywhere: the page blocks network requests.</p>
+</header>
+
+<main class="grid">
+  <section class="card wide" id="seg">
+    <h2>1. Segment counter</h2>
+    <label for="msg">Message</label>
+    <textarea id="msg" spellcheck="false">Your Acme code is 482913. It expires in 10 minutes. Do not share it with anyone.</textarea>
+    <div class="actions">
+      <label class="check"><input type="radio" name="enc" value="auto" checked> auto</label>
+      <label class="check"><input type="radio" name="enc" value="ucs2"> force UCS-2</label>
+      <button type="button" id="fix" class="ghost">Replace look-alikes with GSM-7</button>
+      <button type="button" id="clear" class="ghost">Clear</button>
+    </div>
+    <div class="totals">
+      <div class="big"><span>Segments</span><strong id="sSeg"></strong><em id="sPer"></em></div>
+      <div><span>Encoding</span><strong id="sEnc"></strong><em id="sUnits"></em></div>
+      <div><span>Characters</span><strong id="sChars"></strong><em id="sLeft"></em></div>
+      <div><span>Payload</span><strong id="sBytes"></strong><em>bytes of user data</em></div>
+    </div>
+    <div id="sFlags"></div>
+    <h3>Parts as sent</h3>
+    <div class="parts" id="sParts"></div>
+  </section>
+
+  <section class="card" id="phone">
+    <h2>2. E.164 checker</h2>
+    <label>Numbers, one per line
+      <textarea id="nums" spellcheck="false">+34 612 345 678
+0044 20 7946 0018
+(212) 555-0123
++1 416 555 0199
++52 55 1234 5678
++34 6123</textarea></label>
+    <label>Default country for numbers without + or 00
+      <select id="region"><option value="">none</option></select></label>
+    <div class="tablewrap"><table id="numTable"><thead><tr><th>Input</th><th>E.164</th><th>Country</th></tr></thead><tbody></tbody></table></div>
+    <div class="actions"><button type="button" id="copyNums" class="ghost">Copy valid E.164 list</button><span id="copied" class="ok" aria-live="polite"></span></div>
+  </section>
+
+  <section class="card" id="otp">
+    <h2>3. OTP template lint</h2>
+    <label>Template (use {code} for the code)
+      <textarea id="tpl" spellcheck="false">Acme: your login code is {code}. Do not share it.
+
+@acme.com #{code}</textarea></label>
+    <div class="three">
+      <label>Code length<input id="clen" inputmode="numeric" value="6"></label>
+      <label>Domain-bound line<input id="dom" value="acme.com" placeholder="example.com"></label>
+      <label class="check pad"><input type="checkbox" id="andr"> Android hash</label>
+    </div>
+    <p id="otpResult"></p>
+    <ul class="issues" id="otpIssues"></ul>
+  </section>
+</main>
+
+<section class="notes">
+  <h2>How the count works</h2>
+  <ul>
+    <li><strong>GSM-7</strong> (3GPP TS 23.038 default alphabet): 160 characters in one SMS. A longer text is sent as concatenated parts of 153 characters, because the user data header takes 6 bytes of each part.</li>
+    <li><strong>Extended characters</strong> <code>^ { } \ [ ~ ] | &#8364;</code> and form feed are sent as an escape plus the character, so each one counts as 2. A pair is never split between two parts.</li>
+    <li><strong>UCS-2</strong>: one character outside GSM-7 (a curly quote, an accented letter such as &#225;, Cyrillic, an emoji) switches the whole message to 16-bit encoding: 70 code units in one SMS, 67 per part. Emoji outside the Basic Multilingual Plane take two code units.</li>
+    <li>Carriers and gateways can add their own rules (national language shift tables, transliteration, a prefix for the sender). Treat the count as the standard encoding, then check with your provider.</li>
+    <li><strong>E.164</strong>: a + and up to 15 digits, starting with the country calling code. Country codes and national number lengths come from Google libphonenumber metadata (Apache-2.0). For +1 and +7 the area code picks the country.</li>
+    <li><strong>OTP lint</strong>: checks the placeholder, one segment, GSM-7, links, an 11-character app hash at the end for the Android SMS Retriever API (140 bytes at most) and the <code>@domain #code</code> last line used for domain-bound codes on iOS and Safari.</li>
+  </ul>
+  <p>Command line version, tests and source: <a href="https://github.com/blureshot/sms-segment-e164-calc">github.com/blureshot/sms-segment-e164-calc</a> (MIT).</p>
+</section>
+<footer>
+  <p>Need a temporary number to receive an SMS while testing sign-up or OTP flows? <a href="https://smsrec.com/?utm_source=github&amp;utm_campaign=sms-segment-calc">SMSRec</a> has numbers in many countries.</p>
+</footer>
+<script src="src/e164-data.js"></script>
+<script src="src/sms.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

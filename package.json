@@ -1,0 +1,11 @@
+{
+  "name": "sms-segment-e164-calc",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Offline SMS segment calculator (GSM-7 160/153, UCS-2 70/67, extended characters), E.164 phone number checker with country detection and OTP SMS template lint. Browser page and Node CLI, no dependencies.",
+  "license": "MIT",
+  "bin": { "sms-calc": "bin/sms-calc.js" },
+  "main": "src/sms.js",
+  "engines": { "node": ">=18" },
+  "scripts": { "test": "node --test test/*.test.js" }
+}

@@ -1,0 +1,7 @@
+sms-segment-e164-calc
+Code released under the MIT License (see LICENSE).
+
+The numbering plan table in src/e164-data.js (calling codes, national number lengths,
+trunk prefixes, +1 and +7 region rules) is generated from the metadata of Google
+libphonenumber (https://github.com/google/libphonenumber), distributed under the
+Apache License, Version 2.0: http://www.apache.org/licenses/LICENSE-2.0
